@@ -1,0 +1,8 @@
+# compiled binary
+/ODNSSEC
+
+# build output
+dist/
+build/
+*.test
+*.out
