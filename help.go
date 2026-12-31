@@ -113,7 +113,8 @@ var owlHelpMenu = []owlHelpItem{
 	{"05", "Algorithm catalogue: DNSSEC algorithm numbers and their RFC 8624 status (MUST, RECOMMENDED, NOT RECOMMENDED, MUST NOT)."},
 	{"06", "Trust anchors: the built-in IANA root keys (KSK-2017 and KSK-2024)."},
 	{"07", "Explain the checks: what a validator verifies at each step, in plain words."},
-	{"08", "Export last report: choose txt, md, json, csv or sarif and an output file (blank = print to screen)."},
+	{"08", "Compare two reports: what is new and what was resolved between two JSON reports."},
+	{"10", "Export last report: choose txt, md, json, csv, sarif or html and an output file (blank = print to screen)."},
 	{"09", "Self-test: known-answer and cryptographic checks."},
 }
 

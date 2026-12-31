@@ -23,7 +23,7 @@ const TAGLINE = "DNSSEC Chain Validator"
 
 const SUBLINE = "Parse · Key Tags · DS Digests · RRSIG Crypto · Chain of Trust · Grade"
 
-const VERSION = "1.0"
+const VERSION = "2.0.0"
 
 const AUTHOR = "khaled.s.haddad"
 
@@ -41,8 +41,10 @@ var (
 	fResolver = flag.String("resolver", "", "resolver for --fetch (default: /etc/resolv.conf)")
 	fSave     = flag.String("save", "", "save fetched records as a zone file")
 	fNow      = flag.String("now", "", "validate as of this time (RFC3339 / YYYYMMDDHHMMSS)")
-	fFormat   = flag.String("format", "txt", "report format")
+	fFormat   = flag.String("format", "", "report format")
 	fOutput   = flag.String("output", "", "write to FILE")
+	fBaseline = flag.String("baseline", "", "compare with an earlier JSON report")
+	fCompare  = flag.String("compare", "", "OLD.json,NEW.json: compare two reports")
 	fNoColor  = flag.Bool("no-color", false, "disable colour")
 	fDemo     = flag.Bool("demo", false, "run demonstration")
 	fSelfTest = flag.Bool("selftest", false, "run self-tests")
@@ -75,7 +77,9 @@ func usage() {
 	fmt.Println("    --now TIME          evaluate signature validity at TIME (forensics)")
 	fmt.Println()
 	section("REPORTING")
-	fmt.Println("    --format txt|md|json|csv|sarif   --output FILE   --no-color")
+	fmt.Println("    --format txt|md|json|csv|sarif|html   --output FILE   --no-color")
+	fmt.Println("    --baseline FILE   what changed since an earlier JSON report")
+	fmt.Println("    --compare A,B     compare two JSON reports")
 	fmt.Println()
 	section("GENERAL")
 	fmt.Println("    --demo   --selftest   --version   -h")
@@ -85,6 +89,7 @@ func usage() {
 	fmt.Println("    ODNSSEC --fetch example.org --save chain.zone && ODNSSEC --zone chain.zone")
 	fmt.Println("    dig +dnssec DNSKEY example.com > k.txt && ODNSSEC --zone k.txt --format json")
 	fmt.Println()
+	fmt.Println("  " + col("EXIT CODES", CY+B) + "  0 done · 1 error · 2 wrong usage · 3 bogus chain")
 	fmt.Println("  " + col("ATT&CK", CY+B) + "  T1557 Adversary-in-the-Middle · T1584.002 DNS Server · T1600 · T1590.002")
 	line(66)
 }
@@ -135,6 +140,15 @@ func main() {
 	flag.Parse()
 	if *fNoColor {
 		noColor = true
+	}
+	if f, err := chooseFormat(*fFormat, *fOutput); err != nil {
+		errMsg(err.Error())
+		os.Exit(2)
+	} else {
+		*fFormat = f
+	}
+	if *fCompare != "" {
+		os.Exit(compareFiles(*fCompare, *fFormat, *fOutput))
 	}
 	switch {
 	case *fVersion:
@@ -192,6 +206,7 @@ func runCLI() {
 		if *fSave != "" {
 			if err := os.WriteFile(*fSave, []byte("; ODNSSEC fetch of "+target+" via "+srv+" at "+time.Now().UTC().Format(time.RFC3339)+"\n"+rrsToText(rrs)), 0644); err != nil {
 				errMsg(err.Error())
+				os.Exit(1)
 			}
 		}
 	} else {
@@ -210,6 +225,9 @@ func runCLI() {
 		os.Exit(1)
 	}
 	a := analyze(target, rrs, anchors, now, append(aw, warns...))
+	if *fBaseline != "" {
+		os.Exit(compareWith(*fBaseline, a.report(), *fFormat, *fOutput))
+	}
 	if err := writeOutput(*fOutput, renderReport(*fFormat, a.report())); err != nil {
 		errMsg(err.Error())
 		os.Exit(1)
@@ -227,7 +245,10 @@ func runDemo() {
 		now := time.Now()
 		rrs, anchors := demoChain(now)
 		a := analyze("lab. (synthetic)", rrs, anchors, now, nil)
-		writeOutput("", renderReport(*fFormat, a.report()))
+		if err := writeOutput("", renderReport(*fFormat, a.report())); err != nil {
+			errMsg(err.Error())
+			os.Exit(1)
+		}
 		return
 	}
 	banner()
@@ -248,6 +269,9 @@ func runDemo() {
 	fmt.Println()
 	okMsg("demo complete — export it from the menu, or re-run with --demo --format json")
 	if *fOutput != "" || strings.ToLower(*fFormat) != "txt" {
-		writeOutput(*fOutput, renderReport(*fFormat, r))
+		if err := writeOutput(*fOutput, renderReport(*fFormat, r)); err != nil {
+			errMsg(err.Error())
+			os.Exit(1)
+		}
 	}
 }

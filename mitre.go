@@ -1,6 +1,8 @@
 package main
 
-import "strings"
+import (
+	"strings"
+)
 
 // ---------------------------------------------------------------------------
 // MITRE ATT&CK technique descriptions (curated subset used by OWL tools).

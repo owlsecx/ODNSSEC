@@ -4,16 +4,16 @@
 DNSKEY · DS · RRSIG · NSEC(3) · Key Tags · Trust Walk · Grade</p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000" alt="Platform Linux"/>
-  <img src="https://img.shields.io/badge/Category-ONet-0a0a0a?style=flat-square&labelColor=b30000" alt="Category ONet"/>
-  <img src="https://img.shields.io/badge/License-GPL--3.0--only-0a0a0a?style=flat-square&labelColor=b30000" alt="License GPL-3.0-only"/>
-  <img src="https://img.shields.io/badge/Go-1.22%2B-0a0a0a?style=flat-square&labelColor=b30000" alt="Go 1.22+"/>
-  <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000" alt="OwlSec Toolkit"/>
-  <img src="https://img.shields.io/badge/Version-1.0-0a0a0a?style=flat-square&labelColor=b30000" alt="Version 1.0"/>
+  <img src="https://img.shields.io/badge/Platform-Linux-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Category-ONet-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/License-GPL--3.0--only-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Go-1.22%2B-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/OwlSec-Toolkit-0a0a0a?style=flat-square&labelColor=b30000"/>
+  <img src="https://img.shields.io/badge/Version-2.0.0-0a0a0a?style=flat-square&labelColor=b30000"/>
 </p>
 
 <p align="center">
-  <a href="https://github.com/owlsecx/ODNSSEC/releases/tag/v1.0"><b>⬇️ Download v1.0</b></a> ·
+  <a href="https://github.com/owlsecx/ODNSSEC/releases/tag/v2.0.0"><b>⬇️ Download v2.0.0</b></a> ·
   <a href="https://owlsec.org"><b>owlsec.org</b></a>
 </p>
 
@@ -68,9 +68,11 @@ chain long after the fact. That is ODNSSEC.
   a zone file for offline re-validation
 - **Posture grading** from A+ to F with MITRE ATT&CK tagging (T1557 AiTM,
   T1584.002 DNS Server, T1600, T1590.002)
-- **Reports** as `txt`, `md`, `json`, `csv` or `sarif`
+- **Reports** as `txt`, `md`, `json`, `csv`, `sarif` or `html`
 - **Interactive menu** with an in-app help page, a demo and a self-test
 - Standard library only — no third-party modules, a single static binary
+- **HTML report** with the chain of trust
+- **Comparison** of two reports: new and resolved findings
 
 ---
 
@@ -84,7 +86,7 @@ chain long after the fact. That is ODNSSEC.
 ## 📥 Install / Download
 
 **Prebuilt Linux x86-64 binary** — download `ODNSSEC` from the
-[v1.0 release](https://github.com/owlsecx/ODNSSEC/releases/tag/v1.0):
+[v2.0.0 release](https://github.com/owlsecx/ODNSSEC/releases/tag/v2.0.0):
 
 ```bash
 chmod +x ODNSSEC
@@ -126,9 +128,17 @@ ODNSSEC --zone chain.zone --now 2026-01-01T00:00:00Z
 
 # see it work on a synthetic signed chain
 ODNSSEC --demo
+
+# what changed since the last check
+ODNSSEC --fetch example.org --output monday.json
+ODNSSEC --fetch example.org --baseline monday.json
 ```
 
 Run `ODNSSEC --help` for every flag.
+
+Exit codes: `0` done, `1` error, `2` wrong usage, `3` bogus chain.
+
+---
 
 ---
 
@@ -153,6 +163,8 @@ analyze.go     analysis pipeline and result classification
 tui.go         interactive menu and screens
 help.go        in-app help pages
 selftest.go    built-in self-tests (known-answer root KSK + round-trips)
+compare.go     HTML report and the comparison of two reports
+html.go        the page frame of the HTML report
 ```
 
 ---
