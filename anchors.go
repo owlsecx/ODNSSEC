@@ -51,7 +51,7 @@ func parseAnchors(text string) ([]TrustAnchor, []string) {
 		}
 	}
 	if len(out) > 0 {
-		return out, nil
+		return out, warns
 	}
 	warns = nil
 	for _, ln := range strings.Split(text, "\n") {

@@ -85,6 +85,12 @@ func runSelfTest() bool {
 		ids[f.ID] = true
 	}
 	check("findings: DS-BOGUS, DS-EXP, DS-SIG-BAD, DS-ISLAND", ids["DS-BOGUS"] && ids["DS-EXP"] && ids["DS-SIG-BAD"] && ids["DS-ISLAND"], fmt.Sprint(ids))
+	// Anchor file: a bad line next to a good one must still produce a warning.
+	goodDS := "example. 3600 IN DS 12345 8 2 49AAC11D7B6F6446702E54A1607371607A1A41855200FD2CE1CDDE32F24E8FB5"
+	as, w := parseAnchors(goodDS + "\nexample2. 3600 IN DS 222 8 2 49AAC11D7B6F6Z")
+	check("anchor file: bad DS line next to a good one is reported", len(as) == 1 && len(w) == 1, fmt.Sprint(len(as), " anchors, warnings ", w))
+	as, w = parseAnchors(goodDS)
+	check("anchor file: clean file gives no warnings", len(as) == 1 && len(w) == 0, fmt.Sprint(w))
 	check("no root anchor → lab. not secure", validateChainStatus(drrs, nil, now, "lab.") != "secure", "")
 	// RSA/SHA-256 (algorithm 8) end to end.
 	if pk, err := rsa.GenerateKey(crand.Reader, 2048); err == nil {
